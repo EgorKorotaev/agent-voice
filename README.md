@@ -70,3 +70,7 @@ command = 'C:\Tools\agent-voice\.venv\Scripts\agent-voice-mcp.exe'
 Исходники Agent Voice распространяются по MIT. При распространении сохраняйте уведомление об авторстве и текст лицензии. [Лицензия Agent Voice](LICENSE)
 
 Модель распространяет Silero. Установщик загружает её отдельно по адресу из каталога производителя. Для `v5_6_ru` Silero указывает основную лицензию своего репозитория. Прочитайте её условия, в том числе ограничения коммерческого использования. [Каталог моделей](https://github.com/snakers4/silero-models/blob/master/models.yml) · [Лицензия Silero](https://github.com/snakers4/silero-models/blob/master/LICENSE)
+
+## Обратная связь
+
+Если что-то звучит странно, работает с перебоями или просто хочется предложить идею, напишите нам в [Issues](https://github.com/EgorKorotaev/agent-voice/issues). А если у вас уже есть исправление или улучшение, будем рады [пул-реквесту](https://github.com/EgorKorotaev/agent-voice/pulls).
