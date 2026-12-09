@@ -17,7 +17,7 @@
 
 ## Материалы Silero
 
-- В таблице русских V5 найдите строку `v5_5_ru`. В ней перечислены дикторы, частоты дискретизации и возможности этой версии. [Модели синтеза Silero](https://github.com/snakers4/silero-models#text-to-speech)
+- В таблице русских V5 найдите строку `v5_6_ru`. В ней перечислены дикторы, частоты дискретизации и возможности этой версии. [Модели синтеза Silero](https://github.com/snakers4/silero-models#text-to-speech)
 - В wiki показано, как задать паузу и просодию тегами SSML и передать их в `apply_tts`. [Руководство Silero по SSML](https://github.com/snakers4/silero-models/wiki/SSML)
 - Чтобы поэкспериментировать непосредственно с моделью на Python, откройте официальный ноутбук с примерами. [Ноутбук Silero TTS](https://github.com/snakers4/silero-models/blob/master/examples_tts.ipynb)
 - Адрес пакета весов и условия его распространения публикует Silero. [Каталог файлов](https://github.com/snakers4/silero-models/blob/master/models.yml) · [Лицензия модели](https://github.com/snakers4/silero-models/blob/master/LICENSE)

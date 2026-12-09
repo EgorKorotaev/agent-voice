@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "blocks": [
+    {"type": "event", "kind": "expression", "value": "warm", "anchor": "next_start"},
+    {"type": "say", "text": "Я приду **завтра**."},
+    {"type": "pause", "ms": 250},
+    {"type": "say", "text": "Это *ты* звонил?"},
+    {"type": "say", "text": "Получилось!"},
+    {"type": "event", "kind": "emoji_burst", "value": "✨", "anchor": "previous_end"}
+  ]
+}

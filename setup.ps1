@@ -36,12 +36,12 @@ if ($uvCommand) {
 & $uv sync --project $root --locked --python 3.12
 if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed.' }
 
-$modelHash = '50081637b602126ee06cb3bc8a744d25651d2da149ee8864b9a379bfdd934437'
+$modelHash = '04cc9b1d08ce38bcaa9d02c488d80d3e6806d17f7eaa7c95982f36a3cbf50b2e'
 if ($env:AGENT_VOICE_MODEL) {
-    if ((Get-FileHash -LiteralPath $env:AGENT_VOICE_MODEL).Hash -ne $modelHash) { throw 'AGENT_VOICE_MODEL must point to the supported v5_5_ru.pt.' }
+    if ((Get-FileHash -LiteralPath $env:AGENT_VOICE_MODEL).Hash -ne $modelHash) { throw 'AGENT_VOICE_MODEL must point to the supported v5_6_ru.pt.' }
 } else {
-    Write-Host 'Installing Silero v5_5_ru. Model terms: https://github.com/snakers4/silero-models/blob/master/LICENSE'
-    Get-VerifiedFile 'https://models.silero.ai/models/tts/ru/v5_5_ru.pt' (Join-Path $cache 'models\v5_5_ru.pt') $modelHash
+    Write-Host 'Installing Silero v5_6_ru. Model terms: https://github.com/snakers4/silero-models/blob/master/LICENSE'
+    Get-VerifiedFile 'https://models.silero.ai/models/tts/ru/v5_6_ru.pt' (Join-Path $cache 'models\v5_6_ru.pt') $modelHash
 }
 if (!$WithoutTray) {
     if (!(Get-Command dotnet -CommandType Application -ErrorAction SilentlyContinue)) {

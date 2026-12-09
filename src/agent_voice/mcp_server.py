@@ -16,9 +16,18 @@ class Block(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+DELIVERY_GUIDE = (
+    "Обычную реплику пиши без разметки. Оберни смысловой акцент в **двойные звёздочки**, "
+    "когда важно уточнить, какое именно слово меняет смысл: «Встречаемся **завтра**». "
+    "Для восклицания достаточно знака ! в конце: «Получилось!». "
+    "В общем вопросе выдели центр одинарными звёздочками, если это важно: «Это *ты* звонил?». "
+    "Визуальные реакции передавай отдельным event."
+)
+
+
 class Say(Block):
     type: Literal["say"]
-    text: str = Field(min_length=1, max_length=20000)
+    text: str = Field(min_length=1, max_length=20000, description=DELIVERY_GUIDE)
     rate: Literal["slow", "medium", "fast", "x-fast"] = "medium"
     pitch: Literal["x-low", "low", "medium", "high", "x-high"] = "medium"
 
@@ -36,7 +45,7 @@ class Event(Block):
 
 
 Blocks = list[Say | Pause | Event]
-server = FastMCP("Agent Voice")
+server = FastMCP("Agent Voice", instructions=DELIVERY_GUIDE)
 
 
 def payload(blocks: Blocks, speaker: Speaker | None) -> dict:
@@ -53,7 +62,7 @@ def voice_status() -> dict:
     return request_voice("/health")
 
 
-@server.tool()
+@server.tool(description="Произнеси русскую реплику через локальные проигрыватели. " + DELIVERY_GUIDE)
 def speak(blocks: Blocks, speaker: Speaker | None = None) -> dict:
     """Speak Russian through connected local players. Returns listener count and duration."""
     return request_voice("/api/speak", payload(blocks, speaker))
@@ -69,5 +78,5 @@ def main() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
     if os.environ.get("AGENT_VOICE_BOT_TOKEN") and os.environ.get("AGENT_VOICE_CHAT_ID"):
-        server.tool()(telegram_voice)
+        server.tool(description="Отправь голосовое в выбранный владельцем Telegram-чат. " + DELIVERY_GUIDE)(telegram_voice)
     server.run(transport="stdio")

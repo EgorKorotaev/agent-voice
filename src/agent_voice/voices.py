@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Literal, get_args
 
-# Display order in the upstream README's v5_5_ru table.
+# Display order in the upstream README's v5_6_ru table.
 Speaker = Literal["aidar", "baya", "kseniya", "xenia", "eugene"]
 SPEAKERS = get_args(Speaker)
 

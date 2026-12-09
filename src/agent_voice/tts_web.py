@@ -34,7 +34,7 @@ class SynthesisRequest(BaseModel):
 
 
 def _configured_model_path() -> Path:
-    default = Path(os.environ["LOCALAPPDATA"]) / "AgentVoice" / "models" / "v5_5_ru.pt"
+    default = Path(os.environ["LOCALAPPDATA"]) / "AgentVoice" / "models" / "v5_6_ru.pt"
     configured = os.environ.get("AGENT_VOICE_MODEL", default)
     return Path(configured).expanduser().resolve()
 
