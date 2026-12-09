@@ -5,11 +5,16 @@ $root = $PSScriptRoot
 $cache = Join-Path $env:LOCALAPPDATA 'AgentVoice'
 
 function Get-VerifiedFile($url, $destination, $sha256) {
-    if ((Test-Path -LiteralPath $destination) -and ((Get-FileHash -LiteralPath $destination).Hash -eq $sha256)) { return }
+    if ((Test-Path -LiteralPath $destination) -and ((Get-FileHash -LiteralPath $destination).Hash -eq $sha256)) {
+        Write-Host "Using verified file: $destination"
+        return
+    }
     [IO.Directory]::CreateDirectory((Split-Path $destination)) | Out-Null
     $temporary = "$destination.$([guid]::NewGuid()).part"
     try {
-        & curl.exe --fail --location --retry 2 --silent --show-error --output $temporary $url
+        Write-Host "Downloading $url"
+        $progress = if ([Console]::IsErrorRedirected) { '--silent' } else { '--progress-bar' }
+        & curl.exe --fail --location --retry 2 --connect-timeout 30 --speed-limit 512 --speed-time 90 $progress --show-error --output $temporary $url
         if ($LASTEXITCODE -ne 0) { throw "Download failed: $url" }
         if ((Get-FileHash -LiteralPath $temporary).Hash -ne $sha256) { throw "Unexpected SHA-256 for $url" }
         Move-Item -LiteralPath $temporary -Destination $destination -Force
