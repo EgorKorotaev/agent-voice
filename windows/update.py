@@ -67,7 +67,7 @@ def entries(archive):
                 any(":" in p or p.endswith((" ", ".")) or PureWindowsPath(p).is_reserved() for p in path.parts)):
             raise ValueError(f"Недопустимый путь {path}")
         if (path in seen or path.parts[0].lower() in {".venv", ".runtime", ".git", "models"} or
-                any(p.lower().startswith(".env") or p.lower().endswith(".webview2") for p in path.parts)):
+                any(p.lower().startswith(".env") or p.lower().endswith(".exe.webview2") for p in path.parts)):
             raise ValueError(f"Недопустимый файл релиза {path}")
         seen.add(path)
         result[path] = entry
@@ -218,6 +218,7 @@ if __name__ == "__main__":
             except Exception:
                 launch(root)
                 raise
+            os.chdir(root.parent)
             shutil.rmtree(folder, ignore_errors=True)
     except Exception as exc:
         message(f"Обновление не выполнено.\n\n{exc}", 16)
