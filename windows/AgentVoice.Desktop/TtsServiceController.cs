@@ -52,6 +52,7 @@ internal sealed class TtsServiceController
             {
                 _sidecar?.Dispose();
                 var start = new ProcessStartInfo(FindPython()) { UseShellExecute = false, CreateNoWindow = true };
+                start.Environment["AGENT_VOICE_UPDATE_TOKEN"] = _updateToken;
                 start.ArgumentList.Add("-m");
                 start.ArgumentList.Add("agent_voice.server");
                 _sidecar = Process.Start(start) ?? throw new InvalidOperationException("Cannot start voice service.");
@@ -64,6 +65,27 @@ internal sealed class TtsServiceController
             throw new InvalidOperationException("Voice service did not start. Run .venv\\Scripts\\agent-voice.exe for diagnostics.");
         }
         finally { _lifecycle.Release(); }
+    }
+
+    private readonly string _updateToken = Guid.NewGuid().ToString();
+    public async Task DrainAsync()
+    {
+        if (!OwnsService)
+        {
+            if (await IsReadyAsync()) throw new InvalidOperationException("Сначала остановите отдельно запущенный голосовой сервис.");
+            return;
+        }
+        await MaintenanceAsync("drain");
+    }
+
+    public Task ResumeAsync() => MaintenanceAsync("resume");
+
+    private async Task MaintenanceAsync(string operation)
+    {
+        using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        client.DefaultRequestHeaders.Add("X-Agent-Voice-Update", _updateToken);
+        using var response = await client.PostAsync(new Uri(ConsoleUri, "api/update/" + operation), null);
+        response.EnsureSuccessStatusCode();
     }
 
     public async Task StopAsync()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from importlib.resources import files
 import os
 from pathlib import Path
@@ -13,7 +14,7 @@ from .tts_script import compile_voice_script, split_voice_script
 from .voices import SPEAKERS, Speaker, default_speaker, save_default_speaker
 
 try:
-    from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+    from fastapi import FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
     from fastapi.concurrency import run_in_threadpool
     from fastapi.responses import HTMLResponse
     from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -39,10 +40,27 @@ def _configured_model_path() -> Path:
     return Path(configured).expanduser().resolve()
 
 
-app = FastAPI(title="Agent Voice", version="0.1.1")
+app = FastAPI(title="Agent Voice", version="0.1.2")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 synthesizer = SileroSynthesizer(_configured_model_path())
 speech_queue = asyncio.Lock()
+update_pending = False
+playback_until = 0.0
+
+
+@app.post("/api/update/{action}")
+async def update_state(action: str, x_agent_voice_update: str = Header(default="")):
+    global update_pending
+    if not x_agent_voice_update or x_agent_voice_update != os.environ.get("AGENT_VOICE_UPDATE_TOKEN"):
+        raise HTTPException(status_code=403)
+    if action not in {"drain", "resume"}:
+        raise HTTPException(status_code=404)
+    update_pending = action == "drain"
+    if update_pending:
+        async with speech_queue:
+            await asyncio.sleep(max(0, playback_until - time.monotonic()))
+    return {"ok": True}
+
 
 
 class PlaybackHub:
@@ -175,6 +193,7 @@ def synthesize(request: SynthesisRequest) -> dict[str, object]:
 async def speak(request: SynthesisRequest) -> dict[str, object]:
     """Synthesize once, push to consoles, and return only a compact receipt."""
 
+    global playback_until
     # Длинную реплику синтезируем по кускам (абзацы/предложения) и отдаём
     # последовательно: консоль ставит их в очередь, первый кусок звучит,
     # пока синтезируется следующий.
@@ -183,13 +202,18 @@ async def speak(request: SynthesisRequest) -> dict[str, object]:
         duration = 0.0
         words = 0
         async with speech_queue:
+            if update_pending:
+                raise HTTPException(status_code=503, detail="Agent Voice is updating")
             for part in split_voice_script(request.performance):
                 chunk = request.model_copy(update={"performance": part})
                 manifest = await run_in_threadpool(_build_manifest, chunk)
                 listeners = max(listeners, await playback.broadcast(manifest))
                 audio = manifest.get("audio")
                 if isinstance(audio, dict):
-                    duration += float(audio.get("duration_seconds") or 0)
+                    seconds = float(audio.get("duration_seconds") or 0)
+                    duration += seconds
+                    if listeners:
+                        playback_until = max(time.monotonic(), playback_until) + seconds
                 words += len(manifest.get("timeline", {}).get("words", []))
         return {
             "status": "delivered" if listeners else "no_listeners",

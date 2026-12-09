@@ -5,6 +5,14 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        if (Environment.GetEnvironmentVariable("AGENT_VOICE_UPDATE_LAUNCH") != "1" &&
+            Mutex.TryOpenExisting(@"Local\AgentVoice.Update", out var updating))
+        {
+            updating.Dispose();
+            MessageBox.Show("Идёт обновление Agent Voice.", "Agent Voice");
+            return;
+        }
+        Environment.SetEnvironmentVariable("AGENT_VOICE_UPDATE_LAUNCH", null);
         using var singleInstance = new Mutex(
             initiallyOwned: true,
             name: @"Local\AgentVoice.Desktop",

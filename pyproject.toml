@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-voice"
-version = "0.1.1"
+version = "0.1.2"
 description = "Local Russian speech with timed subtitles for Windows and MCP agents"
 authors = [{ name = "Egor Korotaev" }]
 license = "MIT"

@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$WithoutTray, [switch]$UsePrebuiltTray)
+param([switch]$WithoutTray, [switch]$UsePrebuiltTray, [switch]$Updating)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $cache = Join-Path $env:LOCALAPPDATA 'AgentVoice'
@@ -51,7 +51,7 @@ if (!$WithoutTray -and !$UsePrebuiltTray) {
     if ($LASTEXITCODE -ne 0) { throw 'Tray build failed. Install .NET 8 SDK or use -WithoutTray.' }
     Write-Host "Tray: $root\dist\desktop\AgentVoice.Desktop.exe"
 }
-if (!$WithoutTray) {
+if (!$WithoutTray -and !$Updating) {
     $exe = (Resolve-Path (Join-Path $root 'dist\desktop\AgentVoice.Desktop.exe')).Path
     $programs = [Environment]::GetFolderPath('Programs')
     $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $programs 'Agent Voice.lnk'))

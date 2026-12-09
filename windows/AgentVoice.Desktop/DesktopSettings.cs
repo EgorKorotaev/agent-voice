@@ -4,6 +4,9 @@ namespace AgentVoice.Desktop;
 
 internal sealed class DesktopSettings
 {
+    [System.Text.Json.Serialization.JsonExtensionData]
+    public Dictionary<string, JsonElement>? AdditionalSettings { get; set; }
+
     public bool HasBounds { get; set; }
     public int X { get; set; }
     public int Y { get; set; }

@@ -13,6 +13,7 @@ internal sealed class AgentVoiceApplicationContext : ApplicationContext
     private readonly System.Windows.Forms.Timer _healthTimer;
     private bool _autoManage = true;
     private bool _healthCheckRunning;
+    private bool _exiting;
     private string _playbackState = "idle";
 
     private readonly ToolStripMenuItem _autoStart;
@@ -54,6 +55,14 @@ internal sealed class AgentVoiceApplicationContext : ApplicationContext
         menu.Items.Add("Перезапустить голос", null, async (_, _) => await RestartAsync());
         menu.Items.Add("Остановить голос", null, async (_, _) => await StopManagedAsync());
         menu.Items.Add(new ToolStripSeparator());
+        ToolStripMenuItem update = new("Проверить обновления");
+        update.Click += async (_, _) =>
+        {
+            update.Enabled = false;
+            try { await GuardAsync(CheckUpdatesAsync); }
+            finally { if (!update.IsDisposed) update.Enabled = true; }
+        };
+        menu.Items.Add(update);
         menu.Items.Add("Выход", null, async (_, _) => await ExitAsync());
 
         _tray = new NotifyIcon
@@ -68,6 +77,50 @@ internal sealed class AgentVoiceApplicationContext : ApplicationContext
         _healthTimer.Tick += async (_, _) => await HealthTickAsync();
         _healthTimer.Start();
         _ = background || !_settings.StartVisible ? EnsureBackgroundAsync() : ShowCompanionAsync();
+        if (Environment.GetEnvironmentVariable("AGENT_VOICE_UPDATE_READY") is string marker)
+        {
+            Environment.SetEnvironmentVariable("AGENT_VOICE_UPDATE_READY", null);
+            _ = GuardAsync(async () =>
+            {
+                await _service.EnsureStartedAsync();
+                File.WriteAllText(marker, "ready");
+            });
+        }
+    }
+
+    private async Task CheckUpdatesAsync()
+    {
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", ".."));
+        var start = new ProcessStartInfo(Path.Combine(root, ".venv", "Scripts", "python.exe"))
+        {
+            CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true,
+            WorkingDirectory = root,
+        };
+        var version = typeof(AgentVoiceApplicationContext).Assembly.GetName().Version!.ToString(3);
+        foreach (var arg in new[] { "-I", Path.Combine(root, "windows", "update.py"), "prepare", root, "v" + version })
+            start.ArgumentList.Add(arg);
+        using var check = Process.Start(start)!;
+        var result = await check.StandardOutput.ReadToEndAsync();
+        await check.WaitForExitAsync();
+        if (check.ExitCode != 0 || string.IsNullOrWhiteSpace(result)) return;
+        var paths = System.Text.Json.JsonSerializer.Deserialize<string[]>(result)!;
+        var folder = paths[0];
+        start = new ProcessStartInfo(paths[1]) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = folder };
+        foreach (var arg in new[] { "-I", Path.Combine(folder, "update.py"), "apply", root, Environment.ProcessId.ToString() })
+            start.ArgumentList.Add(arg);
+        await _service.DrainAsync();
+        try
+        {
+            while (_playbackState == "playing" || _playbackState == "settling") await Task.Delay(250);
+            using var worker = Process.Start(start)!;
+            for (int i = 0; i < 100 && !worker.HasExited; i++)
+            {
+                if (File.Exists(Path.Combine(folder, "waiting"))) { await ExitAsync(); return; }
+                await Task.Delay(100);
+            }
+            throw new InvalidOperationException("Не удалось запустить обновление.");
+        }
+        finally { if (_service.OwnsService) await _service.ResumeAsync(); }
     }
 
     private async Task EnsureBackgroundAsync()
@@ -86,6 +139,7 @@ internal sealed class AgentVoiceApplicationContext : ApplicationContext
                 _companion = new CompanionForm(_service.CompanionUri, _settings);
                 _companion.VisibleChanged += (_, _) =>
                 {
+                    if (_exiting) return;
                     _settings.StartVisible = _companion.Visible;
                     SaveSettings();
                     UpdateVisibilityLabel();
@@ -273,6 +327,7 @@ internal sealed class AgentVoiceApplicationContext : ApplicationContext
 
     private async Task ExitAsync()
     {
+        _exiting = true;
         CaptureWindowSettings();
         _healthTimer.Stop();
         _healthTimer.Dispose();
