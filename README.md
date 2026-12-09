@@ -1,5 +1,12 @@
 # Agent Voice
 
+[![GitHub Release](https://img.shields.io/github/v/release/EgorKorotaev/agent-voice?label=release)](https://github.com/EgorKorotaev/agent-voice/releases/latest)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](#установка)
+[![Silero TTS 5.6 · CPU](https://img.shields.io/badge/Silero_TTS-5.6_%C2%B7_CPU-6554C0)](docs/speech.md)
+[![MCP stdio](https://img.shields.io/badge/MCP-stdio-333333)](docs/agent.md)
+[![Telegram Bot API](https://img.shields.io/badge/Telegram-Bot_API-229ED9?logo=telegram&logoColor=white)](#telegram)
+[![MIT License](https://img.shields.io/badge/license-MIT-298355)](LICENSE)
+
 Русский голос для ИИ-агентов под Windows x64. Агент передаёт реплику через MCP. Silero синтезирует речь на CPU, а веб-консоль и окно из системного трея показывают субтитры в такт словам. В сценарии можно менять темп, высоту голоса и мимику, расставлять паузы и эмодзи. Для отправки голосовых в Telegram есть отдельная команда.
 
 Проект Егора Коротаева. Голосовой движок, веб-консоль и трей выделены из Lynne2. Ранний вариант инструментов SSML использовался в WebHex и Lynne. [Профиль автора](https://github.com/EgorKorotaev)
@@ -8,7 +15,9 @@
 
 ## Установка
 
-Для трея нужны .NET 8 SDK и Microsoft Edge WebView2 Runtime. Для режима с обычным браузером достаточно Windows x64 с PowerShell и curl.exe. Из корня клона запустите в PowerShell одну из команд.
+**Из релиза.** Скачайте архив `Agent-Voice-…-windows-x64.zip` из раздела **Assets**, распакуйте в постоянную папку и запустите `Install.cmd`. В архиве уже есть собранный трей с .NET, MCP-сервер, скилл, Telegram-отправитель и примеры. Установщик подготовит Python и скачает CPU-зависимости и веса Silero. Затем откройте `dist\desktop\AgentVoice.Desktop.exe`. Для встроенного окна требуется Microsoft Edge WebView2 Runtime. [Скачать последний релиз](https://github.com/EgorKorotaev/agent-voice/releases/latest)
+
+**Из исходников.** Для сборки трея нужны .NET 8 SDK и Microsoft Edge WebView2 Runtime. Для режима с обычным браузером достаточно Windows x64 с PowerShell и curl.exe. Из корня клона запустите в PowerShell одну из команд.
 
 ```powershell
 .\setup.ps1                 # голос, MCP, Telegram и сборка трея
