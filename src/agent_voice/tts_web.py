@@ -6,10 +6,11 @@ import asyncio
 from importlib.resources import files
 import os
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 
 from .tts_silero import SileroSynthesizer, SileroUnavailableError, SynthesisOptions
 from .tts_script import compile_voice_script, split_voice_script
+from .voices import Speaker, default_speaker, save_default_speaker
 
 try:
     from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
@@ -23,7 +24,7 @@ except ImportError as exc:  # pragma: no cover - exercised only without the opti
 
 class SynthesisRequest(BaseModel):
     performance: dict[str, Any]
-    speaker: Literal["xenia", "eugene"] = "xenia"
+    speaker: Speaker = Field(default_factory=default_speaker)
     sample_rate: int = 48_000
     intensity: int = Field(default=3, ge=0, le=3)
     rate: str = "medium"
@@ -121,15 +122,26 @@ def health() -> dict[str, object]:
         "loaded": synthesizer.loaded,
         "listeners": playback.listener_counts(),
         "service": "agent-voice",
+        "default_speaker": default_speaker(),
     }
 
 
 @app.get("/api/speakers")
 def speakers() -> dict[str, object]:
     try:
-        return {"speakers": list(synthesizer.speakers())}
+        return {"speakers": list(synthesizer.speakers()), "default_speaker": default_speaker()}
     except SileroUnavailableError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+class VoicePreference(BaseModel):
+    speaker: Speaker
+
+
+@app.post("/api/speakers/default")
+def choose_voice(preference: VoicePreference) -> dict[str, str]:
+    save_default_speaker(preference.speaker)
+    return {"default_speaker": preference.speaker}
 
 
 @app.websocket("/ws/playback")
@@ -183,6 +195,7 @@ async def speak(request: SynthesisRequest) -> dict[str, object]:
             "listeners": listeners,
             "duration_seconds": duration,
             "words": words,
+            "speaker": request.speaker,
         }
     except (ValueError, SileroUnavailableError) as exc:
         status = 503 if isinstance(exc, SileroUnavailableError) else 422

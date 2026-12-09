@@ -10,13 +10,19 @@ import soundfile as sf
 
 from .client import request_voice, utterance
 from .tts_script import split_voice_script
+from .voices import SPEAKERS
 
 
 def encode_note(payload: dict) -> bytes:
     output = io.BytesIO()
     with sf.SoundFile(output, mode="w", samplerate=48000, channels=1, format="OGG", subtype="OPUS") as voice:
+        speaker = payload.get("speaker")
         for part in split_voice_script(payload["performance"]):
-            result = request_voice("/api/synthesize", {**payload, "performance": part, "sample_rate": 48000})
+            part_request = {**payload, "performance": part, "sample_rate": 48000}
+            if speaker:
+                part_request["speaker"] = speaker
+            result = request_voice("/api/synthesize", part_request)
+            speaker = result["options"]["speaker"]
             wav = base64.b64decode(result["audio"]["data"], validate=True)
             samples, rate = sf.read(io.BytesIO(wav), dtype="float32")
             if rate != 48000 or samples.ndim != 1:
@@ -50,7 +56,7 @@ def send_note(payload: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("text", help="Russian text to speak")
-    parser.add_argument("--speaker", choices=["xenia", "eugene"], default="xenia")
+    parser.add_argument("--speaker", choices=SPEAKERS)
     args = parser.parse_args()
     try:
         receipt = send_note(utterance(args.text, args.speaker))

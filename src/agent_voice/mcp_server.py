@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .client import request_voice
 from .telegram import send_note
+from .voices import Speaker
 
 
 class Block(BaseModel):
@@ -34,13 +35,16 @@ class Event(Block):
     anchor: Literal["previous_end", "next_start"]
 
 
-Speaker = Literal["xenia", "eugene"]
 Blocks = list[Say | Pause | Event]
 server = FastMCP("Agent Voice")
 
 
-def payload(blocks: Blocks, speaker: Speaker) -> dict:
-    return {"speaker": speaker, "performance": {"version": 1, "blocks": [b.model_dump() for b in blocks]}}
+def payload(blocks: Blocks, speaker: Speaker | None) -> dict:
+    request = {"performance": {"version": 1, "blocks": [b.model_dump() for b in blocks]}}
+    selected = speaker or os.environ.get("AGENT_VOICE_SPEAKER")
+    if selected:
+        request["speaker"] = selected
+    return request
 
 
 @server.tool()
@@ -50,12 +54,12 @@ def voice_status() -> dict:
 
 
 @server.tool()
-def speak(blocks: Blocks, speaker: Speaker = "xenia") -> dict:
+def speak(blocks: Blocks, speaker: Speaker | None = None) -> dict:
     """Speak Russian through connected local players. Returns listener count and duration."""
     return request_voice("/api/speak", payload(blocks, speaker))
 
 
-def telegram_voice(blocks: Blocks, speaker: Speaker = "xenia") -> dict:
+def telegram_voice(blocks: Blocks, speaker: Speaker | None = None) -> dict:
     """Send a voice message to the Telegram chat configured by the operator."""
     return send_note(payload(blocks, speaker))
 

@@ -164,9 +164,14 @@
 }</textarea>
 
   <div class="controls">
-    <label>Голос<select id="speaker"><option value="xenia" selected>xenia</option><option value="eugene">eugene · альтернативный</option></select></label>
+    <label>Голос<select id="speaker" disabled></select></label>
     <label>Глобальный темп<select id="rate"><option value="slow">slow (краевой)</option><option value="medium" selected>medium</option><option value="fast">fast</option><option value="x-fast">x-fast (краевой)</option></select></label>
     <label>Глобальный регистр<select id="pitch"><option value="x-low">заметно ниже</option><option value="low">немного ниже</option><option value="medium" selected>естественный</option><option value="high">немного выше</option><option value="x-high">заметно выше</option></select></label>
+  </div>
+  <div class="actions">
+    <button id="previewSpeaker" disabled>Послушать голос</button>
+    <button id="saveSpeaker" disabled>Сделать основным</button>
+    <span id="speakerStatus" role="status"></span>
   </div>
   <p class="subtle">Сила вопросительной интонации 3 · 48 кГц</p>
   <div class="checks">
@@ -407,17 +412,49 @@ if (isCompanion) {
   postHost({type: 'renderer-ready'});
 }
 
-$('synthesize').addEventListener('click', async () => {
+async function loadSpeakers() {
+  try {
+    const response = await fetch('/api/speakers');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || response.status);
+    for (const speaker of data.speakers) $('speaker').add(new Option(speaker, speaker));
+    $('speaker').value = data.default_speaker;
+    $('speakerStatus').textContent = 'Основной голос: ' + data.default_speaker;
+    for (const id of ['speaker', 'saveSpeaker', 'previewSpeaker']) $(id).disabled = false;
+  } catch (error) {
+    $('speakerStatus').textContent = 'Не удалось загрузить голоса: ' + error.message;
+  }
+}
+
+$('saveSpeaker').addEventListener('click', async () => {
+  $('saveSpeaker').disabled = true;
+  try {
+    const response = await fetch('/api/speakers/default', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({speaker: $('speaker').value})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || response.status);
+    $('speakerStatus').textContent = 'Основной голос: ' + data.default_speaker;
+  } catch (error) {
+    $('speakerStatus').textContent = 'Не удалось сохранить голос: ' + error.message;
+  } finally { $('saveSpeaker').disabled = false; }
+});
+
+async function synthesize(preview = false) {
   $('synthesize').disabled = true;
+  $('previewSpeaker').disabled = true;
   $('play').disabled = true;
   $('status').textContent = 'генерация…';
   try {
-    const input = {performance: JSON.parse($('script').value)};
+    const performance = preview
+      ? {version: 1, blocks: [{type: 'say', text: 'Добрый вечер. Так звучит мой голос.'}]}
+      : JSON.parse($('script').value);
     const response = await fetch('/api/synthesize', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
-        ...input,
-        speaker: $('speaker').value,
+        performance,
+        speaker: $('speaker').value || undefined,
         intensity: 3,
         rate: $('rate').value,
         pitch: $('pitch').value,
@@ -436,13 +473,17 @@ $('synthesize').addEventListener('click', async () => {
       throw new Error(detail || raw.trim() || `HTTP ${response.status}`);
     }
     if (!data) throw new Error('Сервер вернул некорректный JSON');
-    await presentManifest(data);
+    await presentManifest(data, preview);
   } catch (error) {
     $('status').textContent = `ошибка: ${error.message}`;
   } finally {
     $('synthesize').disabled = false;
+    $('previewSpeaker').disabled = $('speaker').disabled;
   }
-});
+}
+$('synthesize').addEventListener('click', () => synthesize());
+$('previewSpeaker').addEventListener('click', () => synthesize(true));
+if (!isCompanion) loadSpeakers();
 
 $('play').addEventListener('click', async () => {
   resetAnimation();

@@ -17,5 +17,8 @@ def request_voice(path: str, payload: dict | None = None) -> dict[str, Any]:
     return response.json()
 
 
-def utterance(text: str, speaker: str) -> dict:
-    return {"performance": {"version": 1, "blocks": [{"type": "say", "text": text}]}, "speaker": speaker}
+def utterance(text: str, speaker: str | None = None) -> dict:
+    request = {"performance": {"version": 1, "blocks": [{"type": "say", "text": text}]}}
+    if speaker:
+        request["speaker"] = speaker
+    return request

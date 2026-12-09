@@ -29,7 +29,7 @@ class DeliveryTests(unittest.TestCase):
     def test_encoder_keeps_all_parts_in_one_opus_note(self):
         wav = io.BytesIO()
         sf.write(wav, np.zeros(4800), 48000, format="WAV")
-        result = {"audio": {"data": base64.b64encode(wav.getvalue()).decode()}}
+        result = {"audio": {"data": base64.b64encode(wav.getvalue()).decode()}, "options": {"speaker": "eugene"}}
         payload = utterance("Первая.", "eugene")
         payload["performance"]["blocks"].append({"type": "say", "text": "Вторая."})
         with patch("agent_voice.telegram.request_voice", return_value=result) as synth:
