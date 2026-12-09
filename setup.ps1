@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$WithoutTray)
+param([switch]$WithoutTray, [switch]$UsePrebuiltTray)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $cache = Join-Path $env:LOCALAPPDATA 'AgentVoice'
@@ -43,13 +43,22 @@ if ($env:AGENT_VOICE_MODEL) {
     Write-Host 'Installing Silero v5_6_ru. Model terms: https://github.com/snakers4/silero-models/blob/master/LICENSE'
     Get-VerifiedFile 'https://models.silero.ai/models/tts/ru/v5_6_ru.pt' (Join-Path $cache 'models\v5_6_ru.pt') $modelHash
 }
-if (!$WithoutTray) {
+if (!$WithoutTray -and !$UsePrebuiltTray) {
     if (!(Get-Command dotnet -CommandType Application -ErrorAction SilentlyContinue)) {
         throw 'Voice and MCP are installed. Install .NET 8 SDK for the tray, or run with -WithoutTray.'
     }
     & dotnet publish (Join-Path $root 'windows\AgentVoice.Desktop') -c Release -o (Join-Path $root 'dist\desktop') --nologo
     if ($LASTEXITCODE -ne 0) { throw 'Tray build failed. Install .NET 8 SDK or use -WithoutTray.' }
     Write-Host "Tray: $root\dist\desktop\AgentVoice.Desktop.exe"
+}
+if (!$WithoutTray) {
+    $exe = (Resolve-Path (Join-Path $root 'dist\desktop\AgentVoice.Desktop.exe')).Path
+    $programs = [Environment]::GetFolderPath('Programs')
+    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $programs 'Agent Voice.lnk'))
+    $shortcut.TargetPath = $exe
+    $shortcut.WorkingDirectory = Split-Path $exe
+    $shortcut.Save()
+    Write-Host 'Start menu shortcut: Agent Voice'
 }
 Write-Host "Web service: $root\.venv\Scripts\agent-voice.exe"
 Write-Host "MCP command: $root\.venv\Scripts\agent-voice-mcp.exe"

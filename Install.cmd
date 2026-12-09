@@ -1,7 +1,7 @@
 @echo off
 setlocal
 if exist "%~dp0dist\desktop\AgentVoice.Desktop.exe" (
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup.ps1" -WithoutTray
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup.ps1" -UsePrebuiltTray
 ) else (
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup.ps1"
 )
