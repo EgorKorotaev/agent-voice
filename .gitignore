@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.egg-info/
+dist/
+build/
+bin/
+obj/
+*.WebView2/
+models/
+*.pt
+.env
+.env.*
+*.ogg
+*.wav
+*.log
+.runtime/

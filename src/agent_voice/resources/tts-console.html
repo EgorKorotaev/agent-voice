@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Voice</title>
+  <script>
+    const requestedView = new URLSearchParams(location.search).get('view');
+    document.documentElement.dataset.view = requestedView === 'companion' ? 'companion' : 'console';
+  </script>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+    body { margin: 0; background: #111317; color: #e8e4dc; }
+    main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+    h1 { font-size: 22px; font-weight: 550; margin: 0 0 6px; }
+    .subtle { color: #959ca8; margin: 0 0 22px; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 190px; resize: vertical;
+      border: 1px solid #343a44; border-radius: 10px; background: #191c22; color: #ece8df;
+      padding: 14px; font: 14px/1.55 ui-monospace, monospace; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px; margin: 12px 0; }
+    label { display: grid; gap: 5px; color: #aeb4be; font-size: 12px; }
+    select, button { border: 1px solid #3b424e; border-radius: 8px; background: #20242c;
+      color: #f0ece4; padding: 9px 10px; }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: #6e5b47; border-color: #8a7259; }
+    button:disabled { opacity: .45; cursor: wait; }
+    .checks { display: flex; gap: 18px; margin: 10px 0 16px; }
+    .checks label { display: flex; align-items: center; gap: 7px; }
+    .actions { display: flex; gap: 10px; align-items: center; }
+    #status { color: #9ea6b2; font-size: 13px; }
+    .stage { margin-top: 24px; min-height: 260px; padding: 28px; border: 1px solid #303641;
+      border-radius: 14px; background: radial-gradient(circle at 20% 0%, #26242a, #171a20 58%);
+      position: relative; overflow: hidden; display: grid; grid-template-columns: 180px 1fr;
+      align-items: center; gap: 34px; transition: border-radius 260ms ease, background 260ms ease,
+      border-color 220ms ease, padding 260ms ease; }
+    .presence { align-self: stretch; display: grid; place-content: center; border-right: 1px solid #303641;
+      padding-right: 28px; }
+    #avatar { width: calc(132px * var(--presence-scale, 1)); height: calc(132px * var(--presence-scale, 1));
+      position: relative; border-radius: 50%; overflow: hidden;
+      background: radial-gradient(circle at 35% 25%, #46597a, #253044);
+      box-shadow: 0 0 46px #6688cc33; transition: box-shadow .3s ease, transform .3s ease; user-select: none; }
+    .face { position: absolute; inset: 0; display: grid; place-items: center; opacity: .55;
+      font-size: calc(62px * var(--presence-scale, 1)); line-height: 1;
+      font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+      filter: drop-shadow(0 0 6px #000a); transition: opacity .28s ease, transform .28s ease; }
+    .face::before { content: '🐱'; }
+    #avatar[data-expression="warm"] .face::before { content: '😺'; }
+    #avatar[data-expression="joy"] .face::before { content: '😸'; }
+    #avatar[data-expression="sad"] .face::before { content: '😿'; }
+    #avatar[data-expression="angry"] .face::before { content: '😾'; }
+    #avatar[data-expression="surprised"] .face::before { content: '🙀'; }
+    #avatar[data-expression="serious"] .face::before { content: '😼'; }
+    #avatar[data-expression="sleepy"] .face::before { content: '😽'; }
+    #avatar[data-expression="still"] .face { opacity: .35; }
+    #avatar[data-expression="serious"] { box-shadow: 0 0 42px #8090a433; transform: scale(.98); }
+    #avatar[data-expression="warm"] { box-shadow: 0 0 48px #ff884466; transform: scale(1.02); }
+    #avatar[data-expression="still"] { box-shadow: none; }
+    #avatar[data-expression="sad"] { box-shadow: 0 0 44px #6688cc55; transform: scale(.98); }
+    #avatar[data-expression="joy"] { box-shadow: 0 0 52px #ffcc0055; transform: scale(1.04); }
+    #avatar[data-expression="angry"] { box-shadow: 0 0 44px #cc444466; }
+    #avatar[data-expression="surprised"] { box-shadow: 0 0 48px #cc88ff55; transform: scale(1.03); }
+    #avatar[data-expression="sleepy"] { box-shadow: 0 0 34px #6688cc22; transform: scale(.96); }
+    body[data-playback="playing"] #avatar { animation: presence-breathe 2.7s ease-in-out infinite; }
+    @keyframes presence-breathe { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.1); } }
+    .performance { min-width: 0; display: grid; align-content: center; min-height: 210px; }
+    html[data-view="companion"] .performance {
+      opacity: 1; transform: translateY(0) scale(1); transition: opacity 210ms ease 70ms,
+      transform 250ms ease 50ms;
+    }
+    html[data-view="companion"] body[data-playback="settling"] .performance {
+      opacity: .78; transform: translateY(-2px) scale(.995); transition-delay: 0ms;
+    }
+    .emoji-burst { position: absolute; left: 135px; top: 42px; font-size: 40px;
+      pointer-events: none; animation: emoji-burst 850ms ease-out forwards; }
+    @keyframes emoji-burst {
+      0% { opacity: 0; transform: scale(.3) translateY(12px); }
+      25% { opacity: 1; transform: scale(1.35) translateY(0); }
+      100% { opacity: 0; transform: scale(2.1) translateY(-36px); }
+    }
+    .sparkle { position: absolute; top: -24px; z-index: 5; pointer-events: none;
+      color: #ffe7a8; text-shadow: 0 0 8px #ffd36dcc; opacity: 0;
+      animation: sparkle-fall var(--duration) cubic-bezier(.22,.65,.36,1) var(--delay) forwards; }
+    @keyframes sparkle-fall {
+      0% { opacity: 0; transform: translate3d(0,-12px,0) rotate(0deg) scale(.45); }
+      18% { opacity: 1; }
+      75% { opacity: .9; }
+      100% { opacity: 0; transform: translate3d(var(--drift),290px,0) rotate(310deg) scale(1.15); }
+    }
+    #transcript { font-size: clamp(25px, 3vw, 38px); line-height: 1.45; letter-spacing: .01em;
+      min-height: 3em; display: flex; align-content: center; flex-wrap: wrap;
+      transition: opacity 150ms ease, transform 180ms ease; }
+    #transcript.changing { opacity: 0; transform: translateY(8px); }
+    .word { display: inline-block; white-space: nowrap; margin-right: .28em; }
+    .letter { opacity: .12; transition: opacity 50ms linear; }
+    .letter.visible { opacity: 1; }
+    .word.active { text-decoration: underline; text-decoration-color: #a98e70aa;
+      text-underline-offset: 7px; }
+    #events { margin-top: 18px; color: #a6acb7; font: 12px/1.5 ui-monospace, monospace; }
+    audio { width: 100%; margin-top: 18px; }
+    details { margin-top: 16px; color: #9ca3ae; }
+    pre { overflow: auto; white-space: pre-wrap; font-size: 12px; }
+    @media (max-width: 680px) {
+      .stage { grid-template-columns: 1fr; gap: 22px; }
+      .presence { border-right: 0; border-bottom: 1px solid #303641; padding: 0 0 22px; }
+      #avatar { width: calc(108px * var(--presence-scale, 1));
+        height: calc(108px * var(--presence-scale, 1)); }
+      .performance { min-height: 160px; }
+    }
+    html[data-view="companion"], html[data-view="companion"] body {
+      width: 100%; height: 100%; background: transparent; overflow: hidden;
+    }
+    html[data-view="companion"] main { max-width: none; padding: 0; }
+    html[data-view="companion"] main > h1,
+    html[data-view="companion"] main > .subtle,
+    html[data-view="companion"] main > label,
+    html[data-view="companion"] main > textarea,
+    html[data-view="companion"] .controls,
+    html[data-view="companion"] .checks,
+    html[data-view="companion"] .actions,
+    html[data-view="companion"] details,
+    html[data-view="companion"] audio,
+    html[data-view="companion"] #events { display: none; }
+    html[data-view="companion"] .stage {
+      box-sizing: border-box; margin: 0; min-height: 100vh; width: 100vw;
+      border-radius: 22px; background: radial-gradient(circle at 15% 0%, #302b34ee, #171a20ed 62%);
+      -webkit-app-region: drag;
+    }
+    html[data-view="companion"] #transcript { -webkit-app-region: no-drag; }
+    html[data-view="companion"] body[data-compact="true"][data-playback="idle"] .stage {
+      display: grid; grid-template-columns: 1fr; place-items: center; gap: 0;
+      padding: 18px; border: 0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 25%, #34303aee, #171a20ed 70%);
+    }
+    html[data-view="companion"] body[data-compact="true"][data-playback="idle"] .presence {
+      border: 0; padding: 0; align-self: auto;
+    }
+    html[data-view="companion"] body[data-compact="true"][data-playback="idle"] .performance {
+      position: absolute; opacity: 0; visibility: hidden; transform: translateY(10px) scale(.96);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stage, html[data-view="companion"] .performance { transition: none; }
+      .sparkle { display: none; }
+    }
+  </style>
+</head>
+<body data-playback="idle" data-compact="true">
+<main>
+  <h1>Agent Voice</h1>
+  <p class="subtle">Одна генерация · Silero word timestamps · performance cues</p>
+
+  <label>Сценарий реплики</label>
+  <textarea id="script">{
+  "version": 1,
+  "blocks": [
+    {"type": "event", "kind": "expression", "value": "warm", "anchor": "next_start"},
+    {"type": "say", "text": "Я сейчас "},
+    {"type": "event", "kind": "emoji_burst", "value": "💥", "anchor": "previous_end"},
+    {"type": "say", "text": "взорвусь."},
+    {"type": "pause", "ms": 700},
+    {"type": "event", "kind": "expression", "value": "serious", "anchor": "next_start"},
+    {"type": "say", "text": "Но модель слышит одну цельную реплику."}
+  ]
+}</textarea>
+
+  <div class="controls">
+    <label>Голос<select id="speaker"><option value="xenia" selected>xenia</option><option value="eugene">eugene · альтернативный</option></select></label>
+    <label>Глобальный темп<select id="rate"><option value="slow">slow (краевой)</option><option value="medium" selected>medium</option><option value="fast">fast</option><option value="x-fast">x-fast (краевой)</option></select></label>
+    <label>Глобальный регистр<select id="pitch"><option value="x-low">заметно ниже</option><option value="low">немного ниже</option><option value="medium" selected>естественный</option><option value="high">немного выше</option><option value="x-high">заметно выше</option></select></label>
+  </div>
+  <p class="subtle">Сила вопросительной интонации 3 · 48 кГц</p>
+  <div class="checks">
+    <label><input id="accent" type="checkbox" checked> автоударения</label>
+    <label><input id="yo" type="checkbox" checked> автоматическая ё</label>
+  </div>
+  <div class="actions">
+    <button id="synthesize" class="primary">Сгенерировать</button>
+    <button id="play" disabled>Воспроизвести</button>
+    <span id="status">ожидание</span>
+  </div>
+
+  <section class="stage">
+    <aside class="presence"><div id="avatar" data-expression="sleepy" aria-label="Ожидание речи">
+      <span class="face" aria-hidden="true"></span>
+    </div></aside>
+    <div class="performance">
+      <div id="transcript"></div>
+      <div id="events"></div>
+      <audio id="audio" controls></audio>
+    </div>
+  </section>
+  <details><summary>Manifest</summary><pre id="manifest"></pre></details>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const EMOTIONS = Object.freeze(['neutral', 'joy', 'warm', 'sad', 'angry',
+  'surprised', 'sleepy', 'serious', 'still']);
+const state = { manifest: null, raf: 0, eventIndex: 0, queue: [], socket: null,
+  chunks: [], chunkIndex: -1, pendingChunkIndex: -1, chunkTimer: 0, settleTimer: 0,
+  awaitingPlayback: false };
+const isCompanion = document.documentElement.dataset.view === 'companion';
+
+function postHost(message) {
+  if (window.chrome?.webview) window.chrome.webview.postMessage(message);
+}
+
+function setPlaybackState(value) {
+  document.body.dataset.playback = value;
+  postHost({type: 'playback-state', value});
+}
+
+function setExpression(name) {
+  const expression = EMOTIONS.includes(name) ? name : 'neutral';
+  $('avatar').dataset.expression = expression;
+  $('avatar').setAttribute('aria-label', `Выражение: ${expression}`);
+  postHost({type: 'expression', value: expression});
+}
+
+function chunkWords(words) {
+  const chunks = [];
+  let current = [];
+  words.forEach((word, index) => {
+    current.push({...word, sourceIndex: index});
+    const phraseEnd = /[.!?…][»”"']?$/.test(word.word);
+    if ((phraseEnd && current.length >= 3) || current.length >= 9) {
+      chunks.push(current);
+      current = [];
+    }
+  });
+  if (current.length) chunks.push(current);
+  return chunks;
+}
+
+function renderChunk(index, immediate = false) {
+  if (index === state.chunkIndex || index === state.pendingChunkIndex || !state.chunks[index]) return;
+  const transcript = $('transcript');
+  clearTimeout(state.chunkTimer);
+  state.pendingChunkIndex = index;
+  if (!immediate && state.chunkIndex >= 0) transcript.classList.add('changing');
+  const change = () => {
+    transcript.replaceChildren();
+    for (const item of state.chunks[index]) {
+    const word = document.createElement('span');
+    word.className = 'word';
+    word.dataset.start = item.start_seconds;
+    word.dataset.end = item.end_seconds;
+    word.dataset.sourceIndex = item.sourceIndex;
+    for (const char of Array.from(item.word)) {
+      const letter = document.createElement('span');
+      letter.className = 'letter';
+      letter.textContent = char;
+      word.append(letter);
+    }
+    transcript.append(word);
+    }
+    state.chunkIndex = index;
+    state.pendingChunkIndex = -1;
+    requestAnimationFrame(() => transcript.classList.remove('changing'));
+  };
+  if (immediate || state.chunkIndex < 0) change();
+  else state.chunkTimer = setTimeout(change, 145);
+}
+
+function chunkAtTime(time) {
+  let index = 0;
+  for (let candidate = 1; candidate < state.chunks.length; candidate += 1) {
+    if (time < state.chunks[candidate][0].start_seconds) break;
+    index = candidate;
+  }
+  return index;
+}
+
+function prepareTranscript(words) {
+  state.chunks = chunkWords(words);
+  state.chunkIndex = -1;
+  state.pendingChunkIndex = -1;
+  if (state.chunks.length) renderChunk(0, true);
+}
+
+function sleep() {
+  setExpression('sleepy');
+  $('avatar').setAttribute('aria-label', 'Ожидание речи');
+}
+
+function resetAnimation() {
+  cancelAnimationFrame(state.raf);
+  state.eventIndex = 0;
+  $('events').textContent = '';
+  if ($('audio').paused || $('audio').ended) sleep();
+  document.querySelectorAll('.emoji-burst').forEach((node) => node.remove());
+  document.querySelectorAll('.letter').forEach((node) => node.classList.remove('visible'));
+  document.querySelectorAll('.word').forEach((node) => node.classList.remove('active'));
+}
+
+function burstEmoji(value) {
+  const node = document.createElement('span');
+  node.className = 'emoji-burst';
+  node.textContent = value;
+  $('avatar').after(node);
+  node.addEventListener('animationend', () => node.remove(), {once: true});
+}
+
+function sparkleShower() {
+  const stage = document.querySelector('.stage');
+  if (!stage || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const glyphs = ['✦', '✧', '⋆', '✶'];
+  for (let index = 0; index < 22; index += 1) {
+    const node = document.createElement('span');
+    node.className = 'sparkle';
+    node.textContent = glyphs[index % glyphs.length];
+    node.style.left = `${5 + ((index * 37) % 91)}%`;
+    node.style.fontSize = `${10 + ((index * 7) % 15)}px`;
+    node.style.setProperty('--delay', `${(index % 8) * 34}ms`);
+    node.style.setProperty('--duration', `${760 + ((index * 43) % 420)}ms`);
+    node.style.setProperty('--drift', `${-24 + ((index * 19) % 49)}px`);
+    stage.append(node);
+    node.addEventListener('animationend', () => node.remove(), {once: true});
+  }
+}
+
+function applyEvents(time) {
+  const events = state.manifest?.timeline?.events || [];
+  while (state.eventIndex < events.length && events[state.eventIndex].time_seconds <= time) {
+    const event = events[state.eventIndex++];
+    if (event.kind === 'expression') setExpression(event.value);
+    if (event.kind === 'emoji_burst') burstEmoji(event.value);
+    const line = document.createElement('div');
+    line.textContent = `${event.time_seconds.toFixed(3)}s  ${event.kind}:${event.value}`;
+    $('events').append(line);
+  }
+}
+
+function animate() {
+  const time = $('audio').currentTime;
+  applyEvents(time);
+  renderChunk(chunkAtTime(time));
+  document.querySelectorAll('.word').forEach((word) => {
+    const start = Number(word.dataset.start);
+    const end = Number(word.dataset.end);
+    const letters = Array.from(word.children);
+    word.classList.toggle('active', time >= start && time < end);
+    let visible = 0;
+    if (time >= end) visible = letters.length;
+    else if (time > start) visible = Math.max(1, Math.ceil(((time - start) / Math.max(end - start, .001)) * letters.length));
+    letters.forEach((letter, index) => letter.classList.toggle('visible', index < visible));
+  });
+  if (!$('audio').paused && !$('audio').ended) state.raf = requestAnimationFrame(animate);
+}
+
+async function presentManifest(data, autoplay = false) {
+  clearTimeout(state.settleTimer);
+  state.manifest = data;
+  $('audio').src = `data:${data.audio.mime_type};base64,${data.audio.data}`;
+  prepareTranscript(data.timeline.words);
+  resetAnimation();
+  $('manifest').textContent = JSON.stringify({...data, audio: {...data.audio, data: '<base64 omitted>'}}, null, 2);
+  $('status').textContent = `${data.audio.duration_seconds.toFixed(2)} с · ${data.timeline.words.length} слов`;
+  $('play').disabled = false;
+  if (autoplay) {
+    state.awaitingPlayback = true;
+    try {
+      await $('audio').play();
+    } catch (_) {
+      $('status').textContent += ' · нажмите «Воспроизвести»';
+    }
+  }
+}
+
+function receiveManifest(data) {
+  if (state.awaitingPlayback || (!$('audio').paused && !$('audio').ended)) {
+    state.queue.push(data);
+    $('status').textContent = `ещё реплик в очереди: ${state.queue.length}`;
+    return;
+  }
+  presentManifest(data, true);
+}
+
+function connectPlayback() {
+  const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const clientKind = isCompanion ? 'companion' : 'console';
+  const socket = new WebSocket(`${protocol}//${location.host}/ws/playback?client=${clientKind}`);
+  state.socket = socket;
+  socket.addEventListener('open', () => { $('status').textContent = 'голос подключён'; });
+  socket.addEventListener('message', (message) => {
+    let payload;
+    try { payload = JSON.parse(message.data); } catch (_) { return; }
+    if (payload.type === 'voice' && payload.manifest) receiveManifest(payload.manifest);
+  });
+  socket.addEventListener('close', () => {
+    if (state.socket !== socket) return;
+    $('status').textContent = 'голос отключён · повторное подключение…';
+    setTimeout(connectPlayback, 1500);
+  });
+}
+
+if (isCompanion) {
+  window.chrome?.webview?.addEventListener('message', (event) => {
+    if (event.data?.type === 'settings') {
+      document.body.dataset.compact = event.data.compactWhenIdle ? 'true' : 'false';
+      document.documentElement.style.setProperty('--presence-scale', String(event.data.presenceScale || 1));
+    }
+  });
+  document.querySelector('.stage')?.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || event.target.closest('#transcript')) return;
+    postHost({type: 'drag-request'});
+  });
+  postHost({type: 'renderer-ready'});
+}
+
+$('synthesize').addEventListener('click', async () => {
+  $('synthesize').disabled = true;
+  $('play').disabled = true;
+  $('status').textContent = 'генерация…';
+  try {
+    const input = {performance: JSON.parse($('script').value)};
+    const response = await fetch('/api/synthesize', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        ...input,
+        speaker: $('speaker').value,
+        intensity: 3,
+        rate: $('rate').value,
+        pitch: $('pitch').value,
+        sample_rate: 48000,
+        put_accent: $('accent').checked,
+        put_yo: $('yo').checked
+      })
+    });
+    const raw = await response.text();
+    let data = null;
+    try { data = JSON.parse(raw); } catch (_) { /* retain the HTTP body below */ }
+    if (!response.ok) {
+      const detail = Array.isArray(data?.detail)
+        ? data.detail.map((item) => item.msg || String(item)).join('; ')
+        : data?.detail;
+      throw new Error(detail || raw.trim() || `HTTP ${response.status}`);
+    }
+    if (!data) throw new Error('Сервер вернул некорректный JSON');
+    await presentManifest(data);
+  } catch (error) {
+    $('status').textContent = `ошибка: ${error.message}`;
+  } finally {
+    $('synthesize').disabled = false;
+  }
+});
+
+$('play').addEventListener('click', async () => {
+  resetAnimation();
+  $('audio').currentTime = 0;
+  await $('audio').play();
+});
+$('audio').addEventListener('play', () => {
+  clearTimeout(state.settleTimer);
+  setPlaybackState('playing');
+  sparkleShower();
+  if ($('avatar').dataset.expression === 'sleepy') setExpression('neutral');
+  cancelAnimationFrame(state.raf);
+  state.raf = requestAnimationFrame(animate);
+});
+$('audio').addEventListener('seeked', () => { resetAnimation(); applyEvents($('audio').currentTime); animate(); });
+$('audio').addEventListener('ended', () => {
+  state.awaitingPlayback = false;
+  const next = state.queue.shift();
+  if (next) presentManifest(next, true);
+  else {
+    setPlaybackState('settling');
+    state.settleTimer = setTimeout(() => {
+      sleep();
+      setPlaybackState('idle');
+    }, 700);
+  }
+});
+connectPlayback();
+</script>
+</body>
+</html>
