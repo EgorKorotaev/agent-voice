@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "blocks": [
+    {"type": "event", "kind": "expression", "value": "serious", "anchor": "next_start"},
+    {"type": "say", "text": "Слушай.", "rate": "slow", "pitch": "low"},
+    {"type": "pause", "ms": 350},
+    {"type": "event", "kind": "expression", "value": "joy", "anchor": "next_start"},
+    {"type": "say", "text": "Получилось!"},
+    {"type": "event", "kind": "emoji_burst", "value": "✨", "anchor": "previous_end"}
+  ]
+}
