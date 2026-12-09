@@ -7,7 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>AgentVoice.Desktop</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
+    <ApplicationIcon>agent-voice.ico</ApplicationIcon>
     <RootNamespace>AgentVoice.Desktop</RootNamespace>
   </PropertyGroup>
   <ItemGroup>

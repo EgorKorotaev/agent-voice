@@ -58,7 +58,7 @@ internal sealed class AgentVoiceApplicationContext : ApplicationContext
 
         _tray = new NotifyIcon
         {
-            Icon = SystemIcons.Information,
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath),
             Text = "AgentVoice",
             Visible = true,
             ContextMenuStrip = menu,

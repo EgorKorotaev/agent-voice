@@ -29,6 +29,7 @@ internal sealed class CompanionForm : Form
     public CompanionForm(Uri uri, DesktopSettings settings)
     {
         Text = "AgentVoice";
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         ClientSize = new Size(Math.Max(420, settings.Width), Math.Max(220, settings.Height));
         StartPosition = FormStartPosition.Manual;
         Location = settings.HasBounds && IsVisibleOnAnyScreen(settings.X, settings.Y, Width, Height)
