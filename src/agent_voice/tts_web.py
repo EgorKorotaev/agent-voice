@@ -10,7 +10,7 @@ from typing import Any
 
 from .tts_silero import SileroSynthesizer, SileroUnavailableError, SynthesisOptions
 from .tts_script import compile_voice_script, split_voice_script
-from .voices import Speaker, default_speaker, save_default_speaker
+from .voices import SPEAKERS, Speaker, default_speaker, save_default_speaker
 
 try:
     from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
@@ -129,7 +129,8 @@ def health() -> dict[str, object]:
 @app.get("/api/speakers")
 def speakers() -> dict[str, object]:
     try:
-        return {"speakers": list(synthesizer.speakers()), "default_speaker": default_speaker()}
+        available = synthesizer.speakers()
+        return {"speakers": [s for s in SPEAKERS if s in available], "default_speaker": default_speaker()}
     except SileroUnavailableError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
