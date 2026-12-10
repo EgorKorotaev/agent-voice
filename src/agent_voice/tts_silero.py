@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 from typing import Any
 
 from .tts_performance import TimelineAlignmentError, compile_performance, resolve_cues
+from .pronunciation import russian_ssml
 
 
 SAMPLE_RATES = frozenset({8_000, 24_000, 48_000})
@@ -222,6 +223,7 @@ class SileroSynthesizer:
         options.validate()
         compiled = compile_performance(script)
         ssml = apply_global_prosody(compiled.ssml, rate=options.rate, pitch=options.pitch)
+        spoken_ssml = russian_ssml(ssml)
 
         with self._lock:
             self._load()
@@ -237,7 +239,7 @@ class SileroSynthesizer:
             try:
                 try:
                     audio = self._model.apply_tts(
-                        ssml_text=ssml,
+                        ssml_text=spoken_ssml,
                         speaker=options.speaker,
                         sample_rate=options.sample_rate,
                         put_accent=options.put_accent,
@@ -259,7 +261,7 @@ class SileroSynthesizer:
         if capture is None or capture.sequence is None or capture.durations is None:
             raise SileroUnavailableError("Silero did not expose symbol durations")
         symbols = [str(package.id_to_symbol.get(item, item)) for item in capture.sequence]
-        needs_source_boundaries = bool(compiled.cues or compiled.breaks)
+        needs_source_boundaries = bool(compiled.cues or compiled.breaks or spoken_ssml != ssml)
         audio_duration_seconds = float(audio.numel()) / options.sample_rate
         alignment = "exact"
         try:
@@ -320,7 +322,7 @@ class SileroSynthesizer:
                 "alignment": alignment,
             },
             "spoken_text": compiled.spoken_text,
-            "effective_ssml": ssml,
+            "effective_ssml": spoken_ssml,
             "options": {
                 "speaker": options.speaker,
                 "sample_rate": options.sample_rate,
