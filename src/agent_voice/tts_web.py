@@ -12,6 +12,8 @@ from typing import Any
 from .tts_silero import SileroSynthesizer, SileroUnavailableError, SynthesisOptions
 from .tts_script import compile_voice_script, split_voice_script
 from .voices import SPEAKERS, Speaker, default_speaker, save_default_speaker
+from .voices import data_home
+from . import __version__
 
 try:
     from fastapi import FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
@@ -35,12 +37,11 @@ class SynthesisRequest(BaseModel):
 
 
 def _configured_model_path() -> Path:
-    default = Path(os.environ["LOCALAPPDATA"]) / "AgentVoice" / "models" / "v5_6_ru.pt"
-    configured = os.environ.get("AGENT_VOICE_MODEL", default)
+    configured = os.environ.get("AGENT_VOICE_MODEL") or data_home() / "models" / "v5_6_ru.pt"
     return Path(configured).expanduser().resolve()
 
 
-app = FastAPI(title="Agent Voice", version="0.1.2")
+app = FastAPI(title="Agent Voice", version=__version__)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 synthesizer = SileroSynthesizer(_configured_model_path())
 speech_queue = asyncio.Lock()
@@ -140,6 +141,8 @@ def health() -> dict[str, object]:
         "loaded": synthesizer.loaded,
         "listeners": playback.listener_counts(),
         "service": "agent-voice",
+        "version": __version__,
+        "synthesis_protocol": 1,
         "default_speaker": default_speaker(),
     }
 

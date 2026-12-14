@@ -203,7 +203,7 @@ class SileroSynthesizer:
             import torch  # type: ignore[import-not-found]
         except ImportError as exc:
             raise SileroUnavailableError(
-                "TTS runtime requires torch and soundfile; run setup.ps1"
+                "TTS runtime requires torch and soundfile. Run the setup script for your platform."
             ) from exc
 
         model = torch.package.PackageImporter(str(self.model_path)).load_pickle(

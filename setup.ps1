@@ -2,7 +2,7 @@
 param([switch]$WithoutTray, [switch]$UsePrebuiltTray, [switch]$Updating)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$cache = Join-Path $env:LOCALAPPDATA 'AgentVoice'
+$cache = if ($env:AGENT_VOICE_HOME) { $env:AGENT_VOICE_HOME } else { Join-Path $env:LOCALAPPDATA 'AgentVoice' }
 
 function Get-VerifiedFile($url, $destination, $sha256) {
     if ((Test-Path -LiteralPath $destination) -and ((Get-FileHash -LiteralPath $destination).Hash -eq $sha256)) {
@@ -43,6 +43,8 @@ if ($env:AGENT_VOICE_MODEL) {
     Write-Host 'Installing Silero v5_6_ru. Model terms: https://github.com/snakers4/silero-models/blob/master/LICENSE'
     Get-VerifiedFile 'https://models.silero.ai/models/tts/ru/v5_6_ru.pt' (Join-Path $cache 'models\v5_6_ru.pt') $modelHash
 }
+& (Join-Path $root '.venv\Scripts\python.exe') -I -m agent_voice.install
+if ($LASTEXITCODE -ne 0) { throw 'Voice runtime check failed.' }
 if (!$WithoutTray -and !$UsePrebuiltTray) {
     if (!(Get-Command dotnet -CommandType Application -ErrorAction SilentlyContinue)) {
         throw 'Voice and MCP are installed. Install .NET 8 SDK for the tray, or run with -WithoutTray.'

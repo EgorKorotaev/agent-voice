@@ -1,18 +1,19 @@
 [build-system]
-requires = ["setuptools>=70"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-voice"
-version = "0.1.2"
-description = "Local Russian speech with timed subtitles for Windows and MCP agents"
+version = "0.2.0"
+description = "Local Russian speech with timed subtitles for Windows, Linux and MCP agents"
 authors = [{ name = "Egor Korotaev" }]
-license = "MIT"
+license = "GPL-3.0-only"
+license-files = ["LICENSE", "LICENSE-MIT"]
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>=0.115,<1", "uvicorn[standard]>=0.34,<1", "soundfile>=0.13,<1",
-  "torch>=2.6,<3", "numpy>=1.26,<3",
+  "torch==2.15.0+cpu", "numpy>=1.26,<3",
   "mcp>=1.12,<2", "httpx>=0.27,<1",
 ]
 
@@ -31,7 +32,10 @@ where = ["src"]
 agent_voice = ["resources/*.html"]
 
 [tool.uv]
-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+environments = [
+  "sys_platform == 'win32' and platform_machine == 'AMD64'",
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
@@ -40,3 +44,13 @@ explicit = true
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
+
+# The CPU index also serves GPU metadata for other wheels of this version.
+# Direct requirements from the cp312 manylinux x86_64 and win_amd64 CPU wheels.
+[[tool.uv.dependency-metadata]]
+name = "torch"
+version = "2.15.0+cpu"
+requires-dist = [
+  "filelock", "typing-extensions>=4.13.0", "setuptools>=77.0.3",
+  "sympy>=1.13.3", "networkx>=2.5.1", "jinja2", "fsspec>=0.8.5",
+]

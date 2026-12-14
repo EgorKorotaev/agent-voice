@@ -10,8 +10,17 @@ Speaker = Literal["aidar", "baya", "kseniya", "xenia", "eugene"]
 SPEAKERS = get_args(Speaker)
 
 
+def data_home() -> Path:
+    if folder := os.getenv("AGENT_VOICE_HOME"):
+        return Path(folder).expanduser().resolve()
+    if os.name == "nt":
+        return Path(os.environ["LOCALAPPDATA"]) / "AgentVoice"
+    base = Path(os.getenv("XDG_DATA_HOME", ""))
+    return (base if base.is_absolute() else Path.home() / ".local/share") / "agent-voice"
+
+
 def preference_path() -> Path:
-    return Path(os.environ["LOCALAPPDATA"]) / "AgentVoice" / "speaker.txt"
+    return data_home() / "speaker.txt"
 
 
 def default_speaker() -> str:
