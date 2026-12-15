@@ -10,8 +10,10 @@ import zipfile
 
 
 def main():
-    root=Path(__file__).resolve().parent
+    root=Path(__file__).resolve().parents[1]
     os.chdir(root)
+    if b"\r" in Path("setup.sh").read_bytes():
+        raise ValueError("Check out setup.sh with LF line endings before packaging.")
     version=tomllib.loads(Path("pyproject.toml").read_text("utf-8"))["project"]["version"]
     prefix="Agent-Voice-"+version
     files=[Path(n) for n in subprocess.check_output(["git","ls-files","-z"]).decode().split("\0") if n]

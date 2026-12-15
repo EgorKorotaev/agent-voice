@@ -2,7 +2,7 @@
 
 **Русский** · [English](README.en.md)
 
-[![Preview v0.2.0](https://img.shields.io/badge/preview-v0.2.0-725AC1)](https://github.com/EgorKorotaev/agent-voice/releases/tag/v0.2.0)
+[![Preview v0.2.1](https://img.shields.io/badge/preview-v0.2.1-725AC1)](https://github.com/EgorKorotaev/agent-voice/releases/tag/v0.2.1)
 [![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-225B56)](#linux)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](#установка)
 [![Silero TTS 5.6 · CPU](https://img.shields.io/badge/Silero_TTS-5.6_%C2%B7_CPU-6554C0)](docs/speech.md)
@@ -12,7 +12,7 @@
 
 Agent Voice озвучивает русские реплики ИИ-агентов на Windows x64 и Linux x86-64. Silero синтезирует речь локально на CPU. В окне рядом с системным треем или в браузере слова подсвечиваются в такт речи. В сценарии можно менять темп, высоту голоса и мимику, расставлять паузы и эмодзи.
 
-**Скачать v0.2.0** · [Windows x64](https://github.com/EgorKorotaev/agent-voice/releases/download/v0.2.0/Agent-Voice-0.2.0-windows-x64.zip) · [Linux x86-64](https://github.com/EgorKorotaev/agent-voice/releases/download/v0.2.0/Agent-Voice-0.2.0-linux-x86_64.tar.gz) · [SHA-256](https://github.com/EgorKorotaev/agent-voice/releases/download/v0.2.0/SHA256SUMS.txt)
+**Скачать v0.2.1** · [Windows x64](https://github.com/EgorKorotaev/agent-voice/releases/download/v0.2.1/Agent-Voice-0.2.1-windows-x64.zip) · [Linux x86-64](https://github.com/EgorKorotaev/agent-voice/releases/download/v0.2.1/Agent-Voice-0.2.1-linux-x86_64.tar.gz) · [SHA-256](https://github.com/EgorKorotaev/agent-voice/releases/download/v0.2.1/SHA256SUMS.txt)
 
 [![Слушай. 350 ms. Получилось!](.github/timeline.svg)](examples/performance.json)
 
@@ -31,11 +31,11 @@ Agent Voice озвучивает русские реплики ИИ-агенто
 
 ## Установка
 
-Перейдите к установке для [Windows](#windows) или [Linux](#linux). [Изменения в 0.2.0](RELEASE.md).
+Перейдите к установке для [Windows](#windows) или [Linux](#linux). [Изменения в 0.2.1](docs/RELEASE.md).
 
 ### Windows
 
-**Из релиза.** Скачайте архив `Agent-Voice-…-windows-x64.zip` из раздела **Assets**, распакуйте в постоянную папку и запустите `Install.cmd`. В архиве уже есть собранный трей с .NET, MCP-сервер, скилл, Telegram-отправитель и примеры. Установщик подготовит Python и скачает CPU-зависимости и веса Silero. Затем откройте `dist\desktop\AgentVoice.Desktop.exe`. Для встроенного окна требуется Microsoft Edge WebView2 Runtime. [Скачать предварительную версию 0.2.0](https://github.com/EgorKorotaev/agent-voice/releases/tag/v0.2.0)
+**Из релиза.** Скачайте архив `Agent-Voice-…-windows-x64.zip` из раздела **Assets**, распакуйте в постоянную папку и запустите `Install.cmd`. В архиве уже есть собранный трей с .NET, MCP-сервер, скилл, Telegram-отправитель и примеры. Установщик подготовит Python и скачает CPU-зависимости и веса Silero. Затем откройте `dist\desktop\AgentVoice.Desktop.exe`. Для встроенного окна требуется Microsoft Edge WebView2 Runtime. [Скачать предварительную версию 0.2.1](https://github.com/EgorKorotaev/agent-voice/releases/tag/v0.2.1)
 
 **Из исходников.** Для сборки трея нужны .NET 8 SDK и Microsoft Edge WebView2 Runtime. Для режима с обычным браузером достаточно Windows x64 с PowerShell и curl.exe. Из корня клона запустите в PowerShell одну из команд.
 
@@ -50,7 +50,7 @@ Agent Voice озвучивает русские реплики ИИ-агенто
 
 ### Linux
 
-Распакуйте `Agent-Voice-0.2.0-linux-x86_64.tar.gz` или откройте исходники этой версии. Установите [uv](https://docs.astral.sh/uv/getting-started/installation/) для своего пользователя. Прочитайте [условия Silero](https://github.com/snakers4/silero-models/blob/master/LICENSE) и отдельно сохраните [v5_6_ru.pt](https://models.silero.ai/models/tts/ru/v5_6_ru.pt) в `~/.local/share/agent-voice/models/`. Для уже установленной модели укажите абсолютный путь в `AGENT_VOICE_MODEL` при установке и запуске.
+Распакуйте `Agent-Voice-0.2.1-linux-x86_64.tar.gz` или откройте исходники этой версии. Установите [uv](https://docs.astral.sh/uv/getting-started/installation/) для своего пользователя. Прочитайте [условия Silero](https://github.com/snakers4/silero-models/blob/master/LICENSE) и отдельно сохраните [v5_6_ru.pt](https://models.silero.ai/models/tts/ru/v5_6_ru.pt) в `~/.local/share/agent-voice/models/`. Для уже установленной модели укажите абсолютный путь в `AGENT_VOICE_MODEL` при установке и запуске.
 
 ```sh
 sh setup.sh
@@ -113,7 +113,7 @@ command = 'C:\Tools\agent-voice\.venv\Scripts\agent-voice-mcp.exe'
 
 ## Авторство и условия использования
 
-Начиная с 0.2.0 исходники Agent Voice распространяются по [GPL-3.0-only](LICENSE). Мы выбрали её, чтобы получатели распространяемых изменений тоже могли изучать, дорабатывать и передавать программу на тех же условиях. Для версий с 0.1.0 по 0.1.2 сохраняется [MIT](LICENSE-MIT). Код можно использовать и в коммерческих целях. [Сторонние компоненты и сборка](RELEASE.md).
+Начиная с 0.2.0 исходники Agent Voice распространяются по [GPL-3.0-only](LICENSE). Мы выбрали её, чтобы получатели распространяемых изменений тоже могли изучать, дорабатывать и передавать программу на тех же условиях. Для версий с 0.1.0 по 0.1.2 сохраняется [MIT](LICENSE-MIT). Код можно использовать и в коммерческих целях. [Сторонние компоненты и сборка](docs/RELEASE.md).
 
 Модель распространяет Silero. Установщик загружает её отдельно по адресу из каталога производителя. Для `v5_6_ru` Silero указывает основную лицензию своего репозитория. Прочитайте её условия, в том числе ограничения коммерческого использования. [Каталог моделей](https://github.com/snakers4/silero-models/blob/master/models.yml) · [Лицензия Silero](https://github.com/snakers4/silero-models/blob/master/LICENSE)
 

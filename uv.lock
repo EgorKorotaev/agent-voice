@@ -17,7 +17,7 @@ requires-dist = ["filelock", "typing-extensions>=4.13.0", "setuptools>=77.0.3", 
 
 [[package]]
 name = "agent-voice"
-version = "0.2.0"
+version = "0.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },

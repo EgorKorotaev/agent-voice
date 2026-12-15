@@ -1,6 +1,6 @@
 # Agent Voice user guide
 
-[Русский](README.md) · [Install on Windows](../README.en.md#windows) · [Install on Linux](../README.en.md#linux) · [Release notes](../RELEASE.md#english)
+[Русский](README.md) · [Install on Windows](../README.en.md#windows) · [Install on Linux](../README.en.md#linux) · [Release notes](RELEASE.md#english)
 
 Agent Voice synthesizes Russian speech. The instructions below include the Russian labels you will see in the player. On a headless machine you can [export a WAV and word timings](speech.en.md#export-a-recording) without opening a player.
 
