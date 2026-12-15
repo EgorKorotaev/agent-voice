@@ -1,6 +1,6 @@
 # Руководство по Agent Voice
 
-[Linux и запуск без экрана](../README.md#linux) · [English guide](../README.en.md) · [Сборка и лицензии](../RELEASE.md)
+[Linux и запуск без экрана](../README.md#linux) · [English guide](README.en.md) · [Сборка и лицензии](../RELEASE.md)
 
 ## Хочу послушать
 

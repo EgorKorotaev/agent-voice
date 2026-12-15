@@ -5,8 +5,8 @@
 [![GitHub Release](https://img.shields.io/github/v/release/EgorKorotaev/agent-voice?label=release)](https://github.com/EgorKorotaev/agent-voice/releases/latest)
 [![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-225B56)](#linux)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](#installation)
-[![Silero TTS 5.6 · CPU](https://img.shields.io/badge/Silero_TTS-5.6_%C2%B7_CPU-6554C0)](docs/speech.md)
-[![MCP stdio](https://img.shields.io/badge/MCP-stdio-333333)](docs/agent.md)
+[![Silero TTS 5.6 · CPU](https://img.shields.io/badge/Silero_TTS-5.6_%C2%B7_CPU-6554C0)](docs/speech.en.md)
+[![MCP stdio](https://img.shields.io/badge/MCP-stdio-333333)](docs/agent.en.md)
 [![Telegram Bot API](https://img.shields.io/badge/Telegram-Bot_API-229ED9?logo=telegram&logoColor=white)](#telegram)
 [![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-298355)](LICENSE)
 
@@ -19,7 +19,7 @@ Agent Voice gives AI agents a **Russian speaking voice** on Windows x64 and Linu
 | Send a voice note | [Set up Telegram](#telegram) |
 | Build a player | [Get WAV audio and timing data](#api-and-tests) |
 
-Created by [Egor Korotaev](https://github.com/EgorKorotaev). The voice engine, web console and tray app grew out of Lynne2. Early SSML tools were used in WebHex and Lynne. The [guide](docs/README.md), [MCP examples](docs/agent.md) and [speech reference](docs/speech.md) are in Russian.
+Created by [Egor Korotaev](https://github.com/EgorKorotaev). The voice engine, web console and tray app grew out of Lynne2. Early SSML tools were used in WebHex and Lynne. See the [user guide](docs/README.en.md), [MCP examples](docs/agent.en.md), [speech reference](docs/speech.en.md) and [troubleshooting guide](docs/agent.en.md#troubleshooting).
 
 ## Installation
 
@@ -79,7 +79,7 @@ command = 'C:\Tools\agent-voice\.venv\Scripts\agent-voice-mcp.exe'
 
 An explicit `speaker` applies to one call. Otherwise the MCP process uses `AGENT_VOICE_SPEAKER` if set, then the saved default.
 
-If your client supports skills, copy [skills/agent-voice](skills/agent-voice) into its skills directory, such as `~/.codex/skills/` for Codex. Start the tray app or web service and open a player. In a fresh session ask the agent to say “Проверка связи” aloud. Use `voice_status` to check the model and listeners. The `speak` tool reports duration and listener count. Check Windows output and volume separately if you hear nothing.
+If your client supports skills, copy [skills/agent-voice](skills/agent-voice/SKILL.md#english) into its skills directory, such as `~/.codex/skills/` for Codex. Start the tray app or web service and open a player. In a fresh session ask the agent to say “Проверка связи” aloud. Use `voice_status` to check the model and listeners. The `speak` tool reports duration and listener count. Check Windows output and volume separately if you hear nothing.
 
 ## Telegram
 

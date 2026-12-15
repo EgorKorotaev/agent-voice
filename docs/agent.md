@@ -1,6 +1,6 @@
 # Озвучка из MCP-клиента
 
-На Linux запустите `.venv/bin/agent-voice` из установленной копии. Для MCP используйте абсолютный путь к `.venv/bin/agent-voice-mcp`. Проверка подключения и форматы одинаковы на обеих системах. [Инструкция для Linux](../README.md#linux) · [English](../README.en.md#connect-an-agent)
+На Linux запустите `.venv/bin/agent-voice` из установленной копии. Для MCP используйте абсолютный путь к `.venv/bin/agent-voice-mcp`. Проверка подключения и форматы одинаковы на обеих системах. [Инструкция для Linux](../README.md#linux) · [English](agent.en.md)
 
 ## Первый вызов
 
