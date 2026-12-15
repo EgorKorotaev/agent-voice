@@ -2,7 +2,7 @@
 
 [Русский](README.md) · **English**
 
-[![GitHub Release](https://img.shields.io/github/v/release/EgorKorotaev/agent-voice?label=release)](https://github.com/EgorKorotaev/agent-voice/releases/latest)
+[![Preview v0.2.0](https://img.shields.io/badge/preview-v0.2.0-725AC1)](https://github.com/EgorKorotaev/agent-voice/releases/tag/v0.2.0)
 [![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-225B56)](#linux)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](#installation)
 [![Silero TTS 5.6 · CPU](https://img.shields.io/badge/Silero_TTS-5.6_%C2%B7_CPU-6554C0)](docs/speech.en.md)
@@ -11,6 +11,12 @@
 [![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-298355)](LICENSE)
 
 Agent Voice gives AI agents a **Russian speaking voice** on Windows x64 and Linux x86-64. Silero synthesizes speech locally on the CPU. The desktop window and browser player highlight words as they play. A script can change the pace, pitch and facial expression, add pauses, and cue emoji.
+
+**Download v0.2.0** · [Windows x64](https://github.com/EgorKorotaev/agent-voice/releases/download/v0.2.0/Agent-Voice-0.2.0-windows-x64.zip) · [Linux x86-64](https://github.com/EgorKorotaev/agent-voice/releases/download/v0.2.0/Agent-Voice-0.2.0-linux-x86_64.tar.gz) · [SHA-256](https://github.com/EgorKorotaev/agent-voice/releases/download/v0.2.0/SHA256SUMS.txt)
+
+[![Слушай. 350 ms. Получилось!](.github/timeline.svg)](examples/performance.json)
+
+In the [sample scene](examples/performance.json) the speaker says “Listen”, pauses for 350 ms and smiles on “It worked!”. Speech is in Russian. Connect [Harness Bridge](https://github.com/EgorKorotaev/harness-bridge) for voice replies from Codex or OpenCode in Telegram.
 
 | I want to… | Start here |
 |---|---|
@@ -27,7 +33,7 @@ Choose the [Windows package](#windows) or the [Linux installation](#linux). See 
 
 ### Windows
 
-**Windows release.** Download `Agent-Voice-…-windows-x64.zip` from **Assets** on the [latest release](https://github.com/EgorKorotaev/agent-voice/releases/latest). Extract it to a permanent folder and run `Install.cmd`. The archive includes the tray app with its .NET runtime, MCP server, skill, Telegram sender and examples. Setup installs Python, CPU dependencies and the Silero model. The desktop window requires Microsoft Edge WebView2 Runtime.
+**Windows release.** Download `Agent-Voice-…-windows-x64.zip` from **Assets** on the [0.2.0 preview](https://github.com/EgorKorotaev/agent-voice/releases/tag/v0.2.0). Extract it to a permanent folder and run `Install.cmd`. The archive includes the tray app with its .NET runtime, MCP server, skill, Telegram sender and examples. Setup installs Python, CPU dependencies and the Silero model. The desktop window requires Microsoft Edge WebView2 Runtime.
 
 **From source.** Open PowerShell in the repository root. Building the tray app requires the .NET 8 SDK. For browser use, start with Windows x64, PowerShell and `curl.exe`. Choose one setup command.
 
@@ -117,4 +123,6 @@ From 0.2.0, Agent Voice source code uses [GPL-3.0-only](LICENSE). We chose it so
 
 ## Feedback
 
-If a word sounds wrong, something stops working or you have an idea, [open an issue](https://github.com/EgorKorotaev/agent-voice/issues). [Pull requests](https://github.com/EgorKorotaev/agent-voice/pulls) are welcome.
+Heard the wrong stress? Give us a short invented phrase, capitalize the stressed vowel and name the speaker. No recording needed. English and Russian are welcome.
+
+[Report a bug](https://github.com/EgorKorotaev/agent-voice/issues/new?template=01-bug.yml) · [Suggest an idea](https://github.com/EgorKorotaev/agent-voice/issues/new?template=02-idea.yml) · [Pronunciation](https://github.com/EgorKorotaev/agent-voice/issues/new?template=03-speech.yml) · [Contribute](https://github.com/EgorKorotaev/agent-voice/blob/main/CONTRIBUTING.md)

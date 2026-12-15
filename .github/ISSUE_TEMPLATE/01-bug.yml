@@ -1,0 +1,38 @@
+name: "Bug report · Ошибка"
+description: "Something broke or was confusing. Что сломалось или сбило с толку?"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **English or Russian · Можно по-русски**
+
+        Use invented examples. Remove personal speech, tokens and local paths. / Используйте вымышленные примеры. Уберите личные записи, токены и пути к файлам.
+  - type: input
+    id: environment
+    attributes:
+      label: "Version and setup · Версия и окружение"
+      placeholder: "0.2.0 · Ubuntu · MCP · Silero v5_6_ru"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "How can we reproduce this? · Как повторить?"
+      placeholder: "Which app, voice and action? / Укажите приложение, диктора и действие."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "What happened? · Что произошло?"
+      placeholder: "Expected vs. actual result · Что ожидали и что получили"
+    validations:
+      required: true
+  - type: input
+    id: frequency
+    attributes:
+      label: "How often? · Как часто?"
+      placeholder: "Once, sometimes, always · Один раз, иногда, всегда"
+    validations:
+      required: false

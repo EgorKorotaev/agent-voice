@@ -2,7 +2,7 @@
 
 **Русский** · [English](README.en.md)
 
-[![GitHub Release](https://img.shields.io/github/v/release/EgorKorotaev/agent-voice?label=release)](https://github.com/EgorKorotaev/agent-voice/releases/latest)
+[![Preview v0.2.0](https://img.shields.io/badge/preview-v0.2.0-725AC1)](https://github.com/EgorKorotaev/agent-voice/releases/tag/v0.2.0)
 [![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-225B56)](#linux)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](#установка)
 [![Silero TTS 5.6 · CPU](https://img.shields.io/badge/Silero_TTS-5.6_%C2%B7_CPU-6554C0)](docs/speech.md)
@@ -11,6 +11,12 @@
 [![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-298355)](LICENSE)
 
 Agent Voice озвучивает русские реплики ИИ-агентов на Windows x64 и Linux x86-64. Silero синтезирует речь локально на CPU. В окне рядом с системным треем или в браузере слова подсвечиваются в такт речи. В сценарии можно менять темп, высоту голоса и мимику, расставлять паузы и эмодзи.
+
+**Скачать v0.2.0** · [Windows x64](https://github.com/EgorKorotaev/agent-voice/releases/download/v0.2.0/Agent-Voice-0.2.0-windows-x64.zip) · [Linux x86-64](https://github.com/EgorKorotaev/agent-voice/releases/download/v0.2.0/Agent-Voice-0.2.0-linux-x86_64.tar.gz) · [SHA-256](https://github.com/EgorKorotaev/agent-voice/releases/download/v0.2.0/SHA256SUMS.txt)
+
+[![Слушай. 350 ms. Получилось!](.github/timeline.svg)](examples/performance.json)
+
+В [примере сцены](examples/performance.json) диктор говорит «Слушай», делает паузу в 350 мс и меняет выражение лица на слове «Получилось!». Подключите [Harness Bridge](https://github.com/EgorKorotaev/harness-bridge), чтобы слушать ответы Codex и OpenCode в Telegram.
 
 | Что хотите сделать | С чего начать |
 |---|---|
@@ -29,7 +35,7 @@ Agent Voice озвучивает русские реплики ИИ-агенто
 
 ### Windows
 
-**Из релиза.** Скачайте архив `Agent-Voice-…-windows-x64.zip` из раздела **Assets**, распакуйте в постоянную папку и запустите `Install.cmd`. В архиве уже есть собранный трей с .NET, MCP-сервер, скилл, Telegram-отправитель и примеры. Установщик подготовит Python и скачает CPU-зависимости и веса Silero. Затем откройте `dist\desktop\AgentVoice.Desktop.exe`. Для встроенного окна требуется Microsoft Edge WebView2 Runtime. [Скачать последний релиз](https://github.com/EgorKorotaev/agent-voice/releases/latest)
+**Из релиза.** Скачайте архив `Agent-Voice-…-windows-x64.zip` из раздела **Assets**, распакуйте в постоянную папку и запустите `Install.cmd`. В архиве уже есть собранный трей с .NET, MCP-сервер, скилл, Telegram-отправитель и примеры. Установщик подготовит Python и скачает CPU-зависимости и веса Silero. Затем откройте `dist\desktop\AgentVoice.Desktop.exe`. Для встроенного окна требуется Microsoft Edge WebView2 Runtime. [Скачать предварительную версию 0.2.0](https://github.com/EgorKorotaev/agent-voice/releases/tag/v0.2.0)
 
 **Из исходников.** Для сборки трея нужны .NET 8 SDK и Microsoft Edge WebView2 Runtime. Для режима с обычным браузером достаточно Windows x64 с PowerShell и curl.exe. Из корня клона запустите в PowerShell одну из команд.
 
@@ -113,4 +119,6 @@ command = 'C:\Tools\agent-voice\.venv\Scripts\agent-voice-mcp.exe'
 
 ## Обратная связь
 
-Если что-то звучит странно, работает с перебоями или просто хочется предложить идею, напишите нам в [Issues](https://github.com/EgorKorotaev/agent-voice/issues). А если у вас уже есть исправление или улучшение, будем рады [пул-реквесту](https://github.com/EgorKorotaev/agent-voice/pulls).
+Съехало ударение? Напишите короткую придуманную фразу и выделите нужную гласную заглавной буквой. Укажите диктора. Голосовая запись не нужна. Пишите по-русски или по-английски.
+
+[Ошибка](https://github.com/EgorKorotaev/agent-voice/issues/new?template=01-bug.yml) · [Идея](https://github.com/EgorKorotaev/agent-voice/issues/new?template=02-idea.yml) · [Произношение](https://github.com/EgorKorotaev/agent-voice/issues/new?template=03-speech.yml) · [Как помочь](https://github.com/EgorKorotaev/agent-voice/blob/main/CONTRIBUTING.md)

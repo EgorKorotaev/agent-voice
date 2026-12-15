@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="184" viewBox="0 0 960 184" role="img">
+  <title>Слушай. 350 ms. Получилось!</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="0.5">
+      <stop stop-color="#101829"/><stop offset="1" stop-color="#201937"/>
+    </linearGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="#91abda" opacity="0.18"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="184" rx="18" fill="url(#bg)"/>
+  <rect width="960" height="184" rx="18" fill="url(#grid)"/>
+  <g font-family="Segoe UI, DejaVu Sans, sans-serif" fill="#f3f6ff">
+    <path d="M53 63v4 M63 59v12 M73 56v18 M83 52v26 M93 49v32 M103 35v60 M113 38v54 M123 48v34 M133 39v52 M143 27v76 M153 38v54 M163 47v36 M173 57v16 M183 58v14 M193 56v18 M203 51v28 M213 45v40 M223 48v34 M233 37v56 M243 31v68 M253 33v64 M263 41v48 M273 49v32 M283 57v16 M293 54v22 M303 58v14 M313 57v16 M323 60v10 M333 61v8 M343 63v4" fill="none" stroke="#67e8c4" stroke-width="5.6" stroke-linecap="round"/>
+    <path d="M355 64v2 M365 64v2 M375 64v2 M385 64v2 M395 64v2 M405 64v2 M415 64v2 M425 64v2 M435 64v2 M445 64v2 M455 64v2 M465 64v2 M475 64v2 M485 64v2 M495 64v2 M505 64v2 M515 64v2" fill="none" stroke="#596585" stroke-width="5.6" stroke-linecap="round"/>
+    <path d="M527 63v4 M537 59v12 M547 56v18 M557 49v32 M567 48v34 M577 41v48 M587 38v54 M597 44v42 M607 53v24 M617 57v16 M627 60v10 M637 53v24 M647 51v28 M657 41v48 M667 29v72 M677 33v64 M687 41v48 M697 49v32 M707 57v16 M717 50v30 M727 53v24 M737 48v34 M747 42v46 M757 46v38 M767 53v24 M777 50v30 M787 33v64 M797 30v70 M807 37v56 M817 41v48 M827 48v34 M837 54v22 M847 58v14 M857 59v12 M867 60v10 M877 62v6 M887 61v8 M897 64v2 M907 64v2" fill="none" stroke="#bcabff" stroke-width="5.6" stroke-linecap="round"/>
+    <g stroke-width="1.5" fill="#17243a">
+      <rect x="44" y="116" width="308" height="47" rx="11" stroke="#438979"/>
+      <rect x="518" y="116" width="399" height="47" rx="11" stroke="#7862b6"/>
+    </g>
+    <path d="M376 130v14m0-7h118m0-7v14" fill="none" stroke="#8495b5" stroke-width="1.5"/>
+    <g font-size="26" text-anchor="middle" font-weight="600">
+      <text x="198" y="149">Слушай.</text>
+      <text x="435" y="114" font-size="21" fill="#b4c8ee">350 ms</text>
+      <text x="718" y="149">Получилось!</text>
+    </g>
+  </g>
+</svg>

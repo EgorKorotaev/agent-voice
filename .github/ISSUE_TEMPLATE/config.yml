@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Help and examples · Инструкции и примеры"
+    url: "https://github.com/EgorKorotaev/agent-voice#readme"
+    about: "Start here for setup and examples. Здесь описаны установка и первые шаги."
+  - name: "Harness Bridge"
+    url: "https://github.com/EgorKorotaev/harness-bridge/issues/new/choose"
+    about: "Telegram routing and sessions · Диалоги и доставка в Telegram"

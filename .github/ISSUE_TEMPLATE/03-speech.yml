@@ -1,0 +1,31 @@
+name: "Speech and timing · Речь и тайминги"
+description: "Pronunciation, stress, pauses or subtitles. Произношение, ударения, паузы и субтитры."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **English or Russian · Можно по-русски**
+
+        Use invented examples. Remove personal speech, tokens and local paths. / Используйте вымышленные примеры. Уберите личные записи, токены и пути к файлам.
+  - type: textarea
+    id: sample
+    attributes:
+      label: "Short Russian example · Короткий пример"
+      placeholder: "На двери висит замок."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected and actual result · Ожидание и результат"
+      placeholder: "Mark the stressed vowel in capitals. / Отметьте ударение заглавной буквой."
+    validations:
+      required: true
+  - type: input
+    id: speaker
+    attributes:
+      label: "Speaker and version · Диктор и версия"
+      placeholder: "aidar · 0.2.0"
+    validations:
+      required: false
