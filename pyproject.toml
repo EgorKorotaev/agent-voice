@@ -7,7 +7,7 @@ name = "agent-voice"
 version = "0.2.1"
 description = "Local Russian speech with timed subtitles for Windows, Linux and MCP agents"
 authors = [{ name = "Egor Korotaev" }]
-license = "GPL-3.0-only"
+license = "LicenseRef-MITNC-1.0"
 license-files = ["LICENSE", "LICENSE-MIT"]
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

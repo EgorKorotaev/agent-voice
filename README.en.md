@@ -8,7 +8,7 @@
 [![Silero TTS 5.6 · CPU](https://img.shields.io/badge/Silero_TTS-5.6_%C2%B7_CPU-6554C0)](docs/speech.en.md)
 [![MCP stdio](https://img.shields.io/badge/MCP-stdio-333333)](docs/agent.en.md)
 [![Telegram Bot API](https://img.shields.io/badge/Telegram-Bot_API-229ED9?logo=telegram&logoColor=white)](#telegram)
-[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-298355)](LICENSE)
+[![MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-red)](LICENSE)
 
 Agent Voice gives AI agents a **Russian speaking voice** on Windows x64 and Linux x86-64. Silero synthesizes speech locally on the CPU. The desktop window and browser player highlight words as they play. A script can change the pace, pitch and facial expression, add pauses, and cue emoji.
 
@@ -119,7 +119,7 @@ Run the test suite from the repository root.
 
 ## Credits and licensing
 
-From 0.2.0, Agent Voice source code uses [GPL-3.0-only](LICENSE). We chose it so recipients of distributed modifications can inspect, change and share them under the same terms. Versions 0.1.0 through 0.1.2 retain the [MIT notice](LICENSE-MIT). The code can be used commercially. The separately obtained [Silero model](https://github.com/snakers4/silero-models/blob/master/models.yml) has [its own terms](https://github.com/snakers4/silero-models/blob/master/LICENSE), including limits on commercial use. See [third-party notices and build instructions](docs/RELEASE.md).
+[MITNC-1.0](LICENSE) grants MIT-style permissions subject to the exclusion of Anthropic and related parties defined in Section 2. Earlier releases retain their original terms. Versions 0.1.0–0.1.2 used [MIT](LICENSE-MIT). The separately obtained [Silero model](https://github.com/snakers4/silero-models/blob/master/models.yml) has [its own terms](https://github.com/snakers4/silero-models/blob/master/LICENSE), including limits on commercial use. See [third-party notices and build instructions](docs/RELEASE.md).
 
 ## Feedback
 

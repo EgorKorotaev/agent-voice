@@ -8,7 +8,7 @@
 
 Добавлен запуск на Linux x86-64 с Python 3.12. Доступны русская речь на CPU, браузерная консоль, MCP и кодирование Ogg/Opus. Диктор сохраняется между запусками. Harness Bridge 0.1.0 проверяет версию сервиса до отправки текста. Свой токен Telegram нужен только при самостоятельной отправке из Agent Voice.
 
-[Руководство](README.md) · [Установка](../README.md#установка) · [Модель](https://github.com/snakers4/silero-models/blob/master/LICENSE) · [Правила распространения](../LICENSE)
+[Руководство](README.md) · [Установка](../README.md#установка) · [Модель](https://github.com/snakers4/silero-models/blob/master/LICENSE) · [Правила распространения](https://github.com/EgorKorotaev/agent-voice/blob/v0.2.0/LICENSE)
 
 Это первый выпуск исходников под GPL-3.0-only. Код, полученный в версиях 0.1.0–0.1.2, сохраняет [условия MIT](../LICENSE-MIT). Архивы прежних версий остаются без изменений для проверки обновлений. Сохраняйте уведомления сторонних компонентов при передаче сборки.
 
@@ -20,7 +20,7 @@ In 0.2.1 the build script lives under `scripts/` and release notes under `docs/`
 
 Linux x86-64 now supports CPU synthesis, the browser console, MCP and Ogg/Opus encoding on Python 3.12. Synthesis remains in Russian. Your default speaker survives restarts. Harness Bridge 0.1.0 checks the service protocol before handing over text. Only standalone Telegram delivery needs a separate bot configuration.
 
-[User guide](README.en.md) · [Installation](../README.en.md#installation) · [Model terms](https://github.com/snakers4/silero-models/blob/master/LICENSE) · [Source license](../LICENSE)
+[User guide](README.en.md) · [Installation](../README.en.md#installation) · [Model terms](https://github.com/snakers4/silero-models/blob/master/LICENSE) · [Source license](https://github.com/EgorKorotaev/agent-voice/blob/v0.2.0/LICENSE)
 
 This is the first GPL-3.0-only source release. Copies obtained under MIT in 0.1.0–0.1.2 retain [those terms](../LICENSE-MIT). Keep older archives intact for the updater and retain third-party notices when distributing builds.
 
